@@ -9,7 +9,7 @@ const Event = require('./models/event');
 const app = express();
 
 app.use(bodyParser.json());
-
+// initional stage one commit
 app.use(
     '/graphql',
     graphqlHTTP({

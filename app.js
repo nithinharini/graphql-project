@@ -3,8 +3,10 @@ const bodyParser = require('body-parser');
 const { graphqlHTTP } = require('express-graphql');
 const { buildSchema } = require('graphql');
 const mongoose = require('mongoose');
+const bcrypt = require('bcrypt');
 
 const Event = require('./models/event');
+const User = require('./models/user');
 
 const app = express();
 
@@ -21,6 +23,12 @@ app.use(
               price: Float!
               date: String!
             }
+
+            type User {
+             _id: ID!
+             email: String!
+             password: String!
+            }
               
             input EventInput {
               title: String!
@@ -29,12 +37,20 @@ app.use(
               date: String!
             }
 
+            input UserInput {
+              email: String!
+              password: String!
+              date: String
+            }
+
             type RootQuery {
               events: [Event!]!
+              user: [User!]!
             }
 
             type RootMutation {
               createEvent(eventInput: EventInput) : Event
+              createUser(userInput: UserInput) : User
             }
 
             schema {
@@ -54,6 +70,17 @@ app.use(
                     throw err;
                 })
             },
+            users: () => {
+                return User.find()
+                .then(users => {
+                    return users.map(user => {
+                        return {...user._doc, _id: user.id };
+                    });
+                })
+                .catch(err => {
+                    throw err;
+                })
+            },
             createEvent: arg => {
              const event = new Event({
                 title: arg.eventInput.title,
@@ -66,6 +93,27 @@ app.use(
                 return {...result._doc, _id: result.doc._id.toString() };
               }).catch(err => {
                 console.log(err);
+                throw err;
+              });
+            },
+            createUser: arg => {
+             return User.findOne({email: arg.userInput.email }).then(user => {
+              if (user) {
+                throw new Error("User exists already");
+              }
+              return bcrypt.hash(arg.userInput.password, 12);
+             })
+             .then(hashedPassword => {
+                  const user = new User({
+                  email: arg.userInput.email,
+                  password: hashedPassword,
+                  date: new Date(arg.userInput.date)
+              });
+              return user.save();
+            })
+             .then( result => {
+                return {...result._doc, _id: result._id}
+              }).catch(err => {
                 throw err;
               });
             }

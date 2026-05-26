@@ -86,12 +86,24 @@ app.use(
                 title: arg.eventInput.title,
                 description: arg.eventInput.description,
                 price: +arg.eventInput.price,
-                date: new Date(arg.eventInput.date)
+                date: new Date(arg.eventInput.date),
+                Creator: '6a1108bd9f03879cfb759c7a'
              });
+             let createdEvent;
              return event.save().then(result => {
-                console.log(result);
-                return {...result._doc, _id: result.doc._id.toString() };
-              }).catch(err => {
+                createdEvent = {...result._doc, _id: result._id.toString() };
+                return User.findById('6a1108bd9f03879cfb759c7a')
+              }).then(user => {
+                if (!user) {
+                  throw new Error('User not found');
+                }
+                user.createdEvents.push(event);
+                return user.save();
+              })
+              .then(result => {
+                return createdEvent;
+              })
+              .catch(err => {
                 console.log(err);
                 throw err;
               });

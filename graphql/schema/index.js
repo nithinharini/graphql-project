@@ -24,6 +24,12 @@ module.exports = buildSchema(`
              password: String!
              createdEvents: [Event!]
             }
+
+            type AuthData {
+             userId: ID!
+             token: String!
+             tokenExpiration: Int!
+            }
               
             input EventInput {
               title: String!
@@ -42,6 +48,7 @@ module.exports = buildSchema(`
               events: [Event!]!
               user: [User!]!
               bookings: [Booking!]!
+              login(email: String!, password: String!): AuthData!
             }
 
             type RootMutation {

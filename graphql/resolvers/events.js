@@ -15,14 +15,14 @@ module.exports = {
     }
   },
 
-  createEvent: async (arg) => {
+  createEvent: async (arg, req) => {
     try {
       const event = new Event({
         title: arg.eventInput.title,
         description: arg.eventInput.description,
         price: +arg.eventInput.price,
         date: new Date(arg.eventInput.date),
-        Creator: "6a1108bd9f03879cfb759c7a",
+        Creator: req.userId,
       });
 
       const result = await event.save();
@@ -34,7 +34,7 @@ module.exports = {
         Creator: user.bind(this, result._doc.Creator),
       };
 
-     const creatorUser = await User.findById("6a1108bd9f03879cfb759c7a");
+     const creatorUser = await User.findById(req.userId);
       if (!creatorUser) {
         throw new Error("User not found");
       }

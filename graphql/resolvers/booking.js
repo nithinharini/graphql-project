@@ -41,7 +41,7 @@ bookings: async () => {
         throw err;
     }
   },
-  bookEvent: async (args) => {
+  bookEvent: async (args, req) => {
     try {
       const fetchedEvent = await Event.findById(args.eventId);
 
@@ -50,7 +50,7 @@ bookings: async () => {
       }
 
       const booking = new Booking({
-        user: "6a1108bd9f03879cfb759c7a",
+        user: req.userId,
         event: fetchedEvent._id,
       });
 

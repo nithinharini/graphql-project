@@ -3,6 +3,16 @@ const Event = require("../../models/event");
 const User = require("../../models/user");
 const Booking = require("../../models/booking");
 
+// transform event for all events
+const transformEvent = event => {
+  return {
+    ...event._doc,
+    _id: event.id,
+    date: new Date(event._doc.date).toISOString(),
+    Creator: user.bind(this, event._doc.Creator),
+  }
+}
+
 // get all events
 const events = async (eventIds) => {
   try {
@@ -11,12 +21,7 @@ const events = async (eventIds) => {
     });
 
     return events.map((event) => {
-      return {
-        ...event._doc,
-        _id: event.id,
-        date: new Date(event._doc.date).toISOString(),
-        Creator: user.bind(this, event._doc.Creator),
-      };
+      return transformEvent(event);
     });
   } catch (err) {
     throw err;
@@ -43,13 +48,7 @@ const booking = async () => {
 // single Evenet
 const singleEvent = async (eventId) => {
   const event = await Event.findById(eventId);
-
-  return {
-    ...event._doc,
-    _id: event.id,
-    date: new Date(event._doc.date).toISOString(),
-    Creator: user.bind(this, event._doc.Creator),
-  };
+  return transformEvent(event);
 };
 
 // get user data
@@ -73,12 +72,7 @@ module.exports = {
       const events = await Event.find();
 
       return events.map((event) => {
-        return {
-          ...event._doc,
-          _id: event.id,
-          date: new Date(event._doc.date).toISOString(),
-          Creator: user.bind(this, event._doc.Creator),
-        };
+        return transformEvent(event);
       });
     } catch (err) {
       throw err;
@@ -138,16 +132,14 @@ module.exports = {
         Creator: user.bind(this, result._doc.Creator),
       };
 
-      const user = await User.findById("6a1108bd9f03879cfb759c7a");
-
-      if (!user) {
+     const creatorUser = await User.findById("6a1108bd9f03879cfb759c7a");
+      if (!creatorUser) {
         throw new Error("User not found");
       }
 
-      user.createdEvents.push(event._id);
+      creatorUser.createdEvents.push(event._id);
 
-      await user.save();
-
+      await creatorUser.save();
       return createdEvent;
     } catch (err) {
       throw err;
@@ -211,11 +203,7 @@ module.exports = {
   cancelBooking: async (args) => {
     try {
       const booking = await Booking.findById(args.bookingId).populate('event');
-      const event = {
-        ...booking.event._doc,
-        _id: booking.event.id,
-        creator: user.bind(this, booking.event._doc.creator)
-      };
+      const event = transformEvent(booking.event);
       await Booking.deleteOne({_id: args.bookingId});
       return event;
     } catch (err) {
